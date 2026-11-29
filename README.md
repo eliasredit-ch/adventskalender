@@ -29,7 +29,8 @@ assets/texts/1.txt
 assets/texts/2.txt
 ```
 
-Die App erkennt die Bildendungen `.jpg`, `.jpeg`, `.png` und `.heic` automatisch.
+Die App erkennt die Bildendungen `.jpg`, `.jpeg`, `.png` und `.heic` automatisch,
+auch mit Großbuchstaben wie `.JPG` oder `.HEIC`.
 HEIC muss vom jeweiligen Browser unterstützt werden; andernfalls erscheint der
 Platzhalter. JPG oder PNG bieten die breiteste Kompatibilität. Vorhandene
 `.txt`-Dateien ersetzen automatisch die Platzhalterbeschreibung.

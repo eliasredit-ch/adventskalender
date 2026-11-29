@@ -65,6 +65,10 @@ test("numbered day files include text and all supported image formats", () => {
       "./assets/photos/7.jpeg",
       "./assets/photos/7.png",
       "./assets/photos/7.heic",
+      "./assets/photos/7.JPG",
+      "./assets/photos/7.JPEG",
+      "./assets/photos/7.PNG",
+      "./assets/photos/7.HEIC",
     ],
   });
   assert.throws(() => getDayFilePaths(25), RangeError);

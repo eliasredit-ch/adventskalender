@@ -2,7 +2,16 @@ const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
-const IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "heic"];
+const IMAGE_EXTENSIONS = [
+  "jpg",
+  "jpeg",
+  "png",
+  "heic",
+  "JPG",
+  "JPEG",
+  "PNG",
+  "HEIC",
+];
 
 export function getDayFilePaths(day) {
   if (!Number.isInteger(day) || day < 1 || day > 24) {
