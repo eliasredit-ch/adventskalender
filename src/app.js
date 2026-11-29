@@ -1,4 +1,7 @@
-import { calendarEntries, calendarSettings } from "./content.js";
+import {
+  calendarEntries,
+  calendarSettings,
+} from "./content.js?v=20261129-1705";
 import {
   formatCountdown,
   formatUnlockDate,
@@ -6,7 +9,7 @@ import {
   getDayFilePaths,
   getUnlockDate,
   isDoorUnlocked,
-} from "./calendar.js";
+} from "./calendar.js?v=20261129-1705";
 
 const calendar = document.querySelector("#calendar");
 const template = document.querySelector("#door-template");
