@@ -1,0 +1,153 @@
+import { calendarEntries, calendarSettings } from "./content.js";
+import {
+  formatCountdown,
+  formatUnlockDate,
+  getCountdown,
+  getDayFilePaths,
+  getUnlockDate,
+  isDoorUnlocked,
+} from "./calendar.js";
+
+const calendar = document.querySelector("#calendar");
+const template = document.querySelector("#door-template");
+const dialog = document.querySelector("#memory-dialog");
+const closeDialogButton = dialog.querySelector(".close-dialog");
+const openedDoors = new Set();
+const entryAssets = new Map();
+
+function showMemory(entry) {
+  const assets = entryAssets.get(entry.day);
+  document.querySelector("#memory-day").textContent =
+    `${entry.day}. Dezember ${calendarSettings.year}`;
+  document.querySelector("#memory-title").textContent = entry.title;
+  const image = document.querySelector("#memory-image");
+  image.src = assets?.image ?? entry.image;
+  image.alt = assets?.image
+    ? `Persönliches Erinnerungsfoto zum ${entry.day}. Dezember`
+    : entry.imageAlt;
+  document.querySelector("#memory-description").textContent =
+    assets?.description ?? entry.description;
+
+  openedDoors.add(entry.day);
+  updateCalendar();
+  dialog.showModal();
+}
+
+function renderCalendar() {
+  calendarEntries.forEach((entry) => {
+    const fragment = template.content.cloneNode(true);
+    const door = fragment.querySelector(".door");
+    const button = fragment.querySelector(".door-button");
+    const number = fragment.querySelector(".door-number");
+
+    door.dataset.day = String(entry.day);
+    number.textContent = String(entry.day);
+    button.addEventListener("click", () => {
+      if (isDoorUnlocked(new Date(), calendarSettings.year, entry.day)) {
+        showMemory(entry);
+      }
+    });
+    calendar.append(fragment);
+  });
+}
+
+async function loadTextFile(path) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) {
+      return null;
+    }
+
+    const content = await response.text();
+    return content.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+function loadImage(path) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    const timeout = setTimeout(() => resolve(null), 3000);
+    image.onload = () => {
+      clearTimeout(timeout);
+      resolve(path);
+    };
+    image.onerror = () => {
+      clearTimeout(timeout);
+      resolve(null);
+    };
+    image.src = path;
+  });
+}
+
+async function loadDayAsset(entry) {
+  const paths = getDayFilePaths(entry.day);
+  const [description, ...images] = await Promise.all([
+    loadTextFile(paths.text),
+    ...paths.images.map(loadImage),
+  ]);
+
+  entryAssets.set(entry.day, {
+    description,
+    image: images.find(Boolean) ?? null,
+  });
+}
+
+function updateCalendar() {
+  const now = new Date();
+
+  calendar.querySelectorAll(".door").forEach((door) => {
+    const entry = calendarEntries.find(
+      (candidate) => candidate.day === Number(door.dataset.day),
+    );
+    const button = door.querySelector(".door-button");
+    const symbol = door.querySelector(".door-symbol");
+    const label = door.querySelector(".door-label");
+    const countdownElement = door.querySelector(".countdown");
+    const hint = door.querySelector(".door-hint");
+    const unlocked = isDoorUnlocked(now, calendarSettings.year, entry.day);
+    const unlockAt = getUnlockDate(calendarSettings.year, entry.day);
+    const wasOpened = openedDoors.has(entry.day);
+
+    door.classList.toggle("is-unlocked", unlocked);
+    door.classList.toggle("is-opened", wasOpened);
+    button.setAttribute("aria-disabled", String(!unlocked));
+    symbol.textContent = unlocked ? (wasOpened ? "✓" : "✦") : "🔒";
+
+    if (unlocked) {
+      label.textContent = wasOpened ? "Wieder ansehen" : "Erinnerung freigeschaltet";
+      countdownElement.textContent = wasOpened
+        ? "Du hast dieses Türchen geöffnet"
+        : "Jetzt öffnen";
+      hint.textContent = "Tippen oder Enter drücken";
+      button.setAttribute(
+        "aria-label",
+        `Tür ${entry.day} ${wasOpened ? "erneut" : "jetzt"} öffnen`,
+      );
+    } else {
+      const countdown = getCountdown(now, unlockAt);
+      label.textContent = `${entry.day}. Dezember`;
+      countdownElement.textContent = formatCountdown(countdown);
+      hint.textContent = `Öffnet am ${formatUnlockDate(calendarSettings.year, entry.day)} um 00:00 Uhr`;
+      button.setAttribute(
+        "aria-label",
+        `Tür ${entry.day} gesperrt. ${hint.textContent}. Noch ${formatCountdown(countdown)}.`,
+      );
+    }
+  });
+}
+
+closeDialogButton.addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", (event) => {
+  if (event.target === dialog) {
+    dialog.close();
+  }
+});
+
+document.querySelector("#calendar-year").textContent =
+  `Dezember ${calendarSettings.year}`;
+renderCalendar();
+updateCalendar();
+Promise.all(calendarEntries.map(loadDayAsset));
+setInterval(updateCalendar, 1000);

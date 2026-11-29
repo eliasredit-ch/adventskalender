@@ -1,0 +1,10 @@
+{
+  "name": "lauras-adventskalender",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check src/app.js && node --check src/content.js && node --check src/calendar.js"
+  }
+}

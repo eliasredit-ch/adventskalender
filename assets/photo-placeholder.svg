@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="title description">
+  <title id="title">Foto-Platzhalter</title>
+  <desc id="description">Ein neutrales Kamerasymbol auf weihnachtlichem Hintergrund.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8e5dc"/>
+      <stop offset="1" stop-color="#d7ded7"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="620" rx="30" fill="url(#background)"/>
+  <circle cx="760" cy="95" r="34" fill="#a47a34" opacity=".35"/>
+  <circle cx="105" cy="500" r="58" fill="#244b3f" opacity=".1"/>
+  <g fill="none" stroke="#244b3f" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M260 225h90l36-48h128l36 48h90c25 0 45 20 45 45v190c0 25-20 45-45 45H260c-25 0-45-20-45-45V270c0-25 20-45 45-45z"/>
+    <circle cx="450" cy="365" r="92"/>
+  </g>
+  <path d="M395 365c0-30 25-55 55-55s55 25 55 55-25 55-55 55-55-25-55-55z" fill="#214f42" opacity=".9"/>
+  <circle cx="620" cy="282" r="14" fill="#a47a34"/>
+  <text x="450" y="565" text-anchor="middle" fill="#17332b" font-family="Arial, sans-serif" font-size="29" font-weight="700" letter-spacing="3">DEIN ERINNERUNGSFOTO</text>
+</svg>
