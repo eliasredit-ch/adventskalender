@@ -24,6 +24,10 @@ body {
   font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
+body.dialog-open {
+  overflow: hidden;
+}
+
 button {
   font: inherit;
 }
@@ -238,12 +242,16 @@ h1 {
 dialog {
   width: min(560px, calc(100% - 32px));
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
   border: 0;
   border-radius: 20px;
   color: var(--ink);
   background: var(--cream);
   box-shadow: 0 30px 90px rgba(35, 20, 22, 0.35);
+  -webkit-overflow-scrolling: touch;
 }
 
 dialog::backdrop {
@@ -291,9 +299,10 @@ dialog::backdrop {
 .dialog-content img {
   display: block;
   width: 100%;
-  max-height: 46vh;
+  max-height: 52vh;
+  max-height: 52dvh;
   border-radius: 12px;
-  object-fit: cover;
+  object-fit: contain;
   background: var(--paper);
 }
 
@@ -365,6 +374,28 @@ dialog::backdrop {
 
   .door-number {
     font-size: 2.7rem;
+  }
+
+  dialog {
+    width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  .dialog-content {
+    padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .close-dialog {
+    position: sticky;
+    z-index: 2;
+    top: 12px;
+    float: right;
+    margin: -10px -6px 8px 12px;
+  }
+
+  .dialog-content img {
+    max-height: 48dvh;
   }
 }
 

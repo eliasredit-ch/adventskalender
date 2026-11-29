@@ -1,7 +1,7 @@
 import {
   calendarEntries,
   calendarSettings,
-} from "./content.js?v=20261129-1705";
+} from "./content.js?v=20261129-1709";
 import {
   formatCountdown,
   formatUnlockDate,
@@ -9,7 +9,7 @@ import {
   getDayFilePaths,
   getUnlockDate,
   isDoorUnlocked,
-} from "./calendar.js?v=20261129-1705";
+} from "./calendar.js?v=20261129-1709";
 
 const calendar = document.querySelector("#calendar");
 const template = document.querySelector("#door-template");
@@ -49,6 +49,7 @@ async function showMemory(entry) {
 
   openedDoors.add(entry.day);
   updateCalendar();
+  document.body.classList.add("dialog-open");
   dialog.showModal();
 }
 
@@ -195,6 +196,9 @@ function updateCalendar() {
 }
 
 closeDialogButton.addEventListener("click", () => dialog.close());
+dialog.addEventListener("close", () => {
+  document.body.classList.remove("dialog-open");
+});
 dialog.addEventListener("click", (event) => {
   if (event.target === dialog) {
     dialog.close();
