@@ -15,8 +15,8 @@ const closeDialogButton = dialog.querySelector(".close-dialog");
 const openedDoors = new Set();
 const entryAssets = new Map();
 
-function showMemory(entry) {
-  const assets = entryAssets.get(entry.day);
+async function showMemory(entry) {
+  const assets = entryAssets.get(entry.day) ?? await loadDayAsset(entry);
   document.querySelector("#memory-day").textContent =
     `${entry.day}. Dezember ${calendarSettings.year}`;
   document.querySelector("#memory-title").textContent = entry.title;
@@ -42,9 +42,9 @@ function renderCalendar() {
 
     door.dataset.day = String(entry.day);
     number.textContent = String(entry.day);
-    button.addEventListener("click", () => {
+    button.addEventListener("click", async () => {
       if (isDoorUnlocked(new Date(), calendarSettings.year, entry.day)) {
-        showMemory(entry);
+        await showMemory(entry);
       }
     });
     calendar.append(fragment);
@@ -83,15 +83,22 @@ function loadImage(path) {
 
 async function loadDayAsset(entry) {
   const paths = getDayFilePaths(entry.day);
-  const [description, ...images] = await Promise.all([
-    loadTextFile(paths.text),
-    ...paths.images.map(loadImage),
-  ]);
+  const description = await loadTextFile(paths.text);
+  let image = null;
 
-  entryAssets.set(entry.day, {
+  for (const path of paths.images) {
+    image = await loadImage(path);
+    if (image) {
+      break;
+    }
+  }
+
+  const assets = {
     description,
-    image: images.find(Boolean) ?? null,
-  });
+    image,
+  };
+  entryAssets.set(entry.day, assets);
+  return assets;
 }
 
 function updateCalendar() {
@@ -149,5 +156,4 @@ document.querySelector("#calendar-year").textContent =
   `Dezember ${calendarSettings.year}`;
 renderCalendar();
 updateCalendar();
-Promise.all(calendarEntries.map(loadDayAsset));
 setInterval(updateCalendar, 1000);
