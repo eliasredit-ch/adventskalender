@@ -1,7 +1,7 @@
 import {
   calendarEntries,
   calendarSettings,
-} from "./content.js?v=20261129-1709";
+} from "./content.js?v=20261129-1715";
 import {
   formatCountdown,
   formatUnlockDate,
@@ -9,14 +9,37 @@ import {
   getDayFilePaths,
   getUnlockDate,
   isDoorUnlocked,
-} from "./calendar.js?v=20261129-1709";
+} from "./calendar.js?v=20261129-1715";
 
 const calendar = document.querySelector("#calendar");
 const template = document.querySelector("#door-template");
 const dialog = document.querySelector("#memory-dialog");
 const closeDialogButton = dialog.querySelector(".close-dialog");
-const openedDoors = new Set();
+const openedDoorsKey = `laura-advent-${calendarSettings.year}-opened`;
+
+function getOpenedDoors() {
+  try {
+    const value = JSON.parse(localStorage.getItem(openedDoorsKey) ?? "[]");
+    return new Set(
+      Array.isArray(value)
+        ? value.filter((day) => Number.isInteger(day) && day >= 1 && day <= 24)
+        : [],
+    );
+  } catch {
+    return new Set();
+  }
+}
+
+const openedDoors = getOpenedDoors();
 const entryAssets = new Map();
+
+function saveOpenedDoors() {
+  try {
+    localStorage.setItem(openedDoorsKey, JSON.stringify([...openedDoors]));
+  } catch {
+    // The calendar remains usable if private browsing blocks storage.
+  }
+}
 
 function isPreviewDay(day) {
   return calendarSettings.previewDays.includes(day);
@@ -48,6 +71,7 @@ async function showMemory(entry) {
     assets?.description ?? entry.description;
 
   openedDoors.add(entry.day);
+  saveOpenedDoors();
   updateCalendar();
   document.body.classList.add("dialog-open");
   dialog.showModal();
@@ -167,6 +191,14 @@ function updateCalendar() {
 
     door.classList.toggle("is-unlocked", unlocked);
     door.classList.toggle("is-opened", wasOpened);
+    const previewImage = door.querySelector(".door-preview img");
+    const previewDay = door.querySelector(".door-preview-day");
+    if (wasOpened) {
+      const assets = entryAssets.get(entry.day);
+      previewImage.src = assets?.image ?? entry.image;
+      previewImage.alt = "";
+      previewDay.textContent = `${entry.day}. Dezember`;
+    }
     button.setAttribute("aria-disabled", String(!unlocked));
     symbol.textContent = unlocked ? (wasOpened ? "✓" : "✦") : "🔒";
 
@@ -209,4 +241,10 @@ document.querySelector("#calendar-year").textContent =
   `Dezember ${calendarSettings.year}`;
 renderCalendar();
 updateCalendar();
+calendarEntries
+  .filter((entry) => openedDoors.has(entry.day))
+  .forEach(async (entry) => {
+    await loadDayAsset(entry);
+    updateCalendar();
+  });
 setInterval(updateCalendar, 1000);

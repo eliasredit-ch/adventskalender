@@ -154,6 +154,36 @@ h1 {
   transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
 
+.door:not(.is-opened) .door-button {
+  border: 7px solid rgba(236, 226, 204, 0.9);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 5px rgba(18, 40, 33, 0.08),
+    var(--shadow);
+}
+
+.door:not(.is-opened) .door-button::before {
+  position: absolute;
+  inset: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 7px;
+  content: "";
+  pointer-events: none;
+}
+
+.door:not(.is-opened) .door-button::after {
+  position: absolute;
+  top: calc(50% - 6px);
+  right: 14px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.72);
+  border-radius: 50%;
+  background: var(--gold);
+  content: "";
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.18);
+}
+
 .door:nth-child(3n + 2) .door-button {
   background-color: var(--slate);
 }
@@ -232,7 +262,62 @@ h1 {
 }
 
 .door.is-opened .door-button {
+  padding: 0;
+  border-color: var(--gold);
   box-shadow: 0 0 0 3px var(--gold), var(--shadow);
+}
+
+.door.is-opened .door-top,
+.door.is-opened .door-label,
+.door.is-opened .countdown,
+.door.is-opened .door-hint {
+  display: none;
+}
+
+.door-preview {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+
+.door.is-opened .door-preview {
+  display: block;
+}
+
+.door-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.door-preview-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(16, 27, 23, 0.22), transparent 42%, rgba(16, 27, 23, 0.82));
+}
+
+.door-preview-day,
+.door-preview-label {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  color: white;
+}
+
+.door-preview-day {
+  top: 16px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: rgba(16, 27, 23, 0.62);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.door-preview-label {
+  right: 18px;
+  bottom: 17px;
+  font-weight: 700;
+  text-align: left;
 }
 
 .door.is-unlocked:not(.is-opened) .door-symbol {
