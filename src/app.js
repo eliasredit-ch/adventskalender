@@ -1,7 +1,7 @@
 import {
   calendarEntries,
   calendarSettings,
-} from "./content.js?v=20261129-1720";
+} from "./content.js?v=20261129-1727";
 import {
   formatCountdown,
   formatUnlockDate,
@@ -9,7 +9,7 @@ import {
   getDayFilePaths,
   getUnlockDate,
   isDoorUnlocked,
-} from "./calendar.js?v=20261129-1720";
+} from "./calendar.js?v=20261129-1727";
 
 const calendar = document.querySelector("#calendar");
 const template = document.querySelector("#door-template");
@@ -237,8 +237,6 @@ dialog.addEventListener("click", (event) => {
   }
 });
 
-document.querySelector("#calendar-year").textContent =
-  `Dezember ${calendarSettings.year}`;
 renderCalendar();
 updateCalendar();
 calendarEntries
