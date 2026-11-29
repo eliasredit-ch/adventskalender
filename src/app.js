@@ -68,7 +68,7 @@ async function loadTextFile(path) {
 function loadImage(path) {
   return new Promise((resolve) => {
     const image = new Image();
-    const timeout = setTimeout(() => resolve(null), 3000);
+    const timeout = setTimeout(() => resolve(null), 15000);
     image.onload = () => {
       clearTimeout(timeout);
       resolve(path);
@@ -81,12 +81,40 @@ function loadImage(path) {
   });
 }
 
+async function getAvailableImages(paths) {
+  return Promise.all(
+    paths.map(async (path) => {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 5000);
+
+      try {
+        const response = await fetch(path, {
+          method: "HEAD",
+          signal: controller.signal,
+        });
+        return response.ok ? path : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timeout);
+      }
+    }),
+  );
+}
+
 async function loadDayAsset(entry) {
   const paths = getDayFilePaths(entry.day);
-  const description = await loadTextFile(paths.text);
+  const [description, availableImages] = await Promise.all([
+    loadTextFile(paths.text),
+    getAvailableImages(paths.images),
+  ]);
   let image = null;
 
-  for (const path of paths.images) {
+  for (const path of availableImages) {
+    if (!path) {
+      continue;
+    }
+
     image = await loadImage(path);
     if (image) {
       break;
