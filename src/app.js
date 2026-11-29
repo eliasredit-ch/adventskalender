@@ -21,10 +21,16 @@ async function showMemory(entry) {
     `${entry.day}. Dezember ${calendarSettings.year}`;
   document.querySelector("#memory-title").textContent = entry.title;
   const image = document.querySelector("#memory-image");
+  const imageLink = document.querySelector("#memory-image-link");
   image.src = assets?.image ?? entry.image;
   image.alt = assets?.image
     ? `Persönliches Erinnerungsfoto zum ${entry.day}. Dezember`
     : entry.imageAlt;
+  imageLink.href = image.src;
+  imageLink.setAttribute(
+    "aria-label",
+    `Foto zum ${entry.day}. Dezember in neuem Tab vergrößern`,
+  );
   document.querySelector("#memory-description").textContent =
     assets?.description ?? entry.description;
 
