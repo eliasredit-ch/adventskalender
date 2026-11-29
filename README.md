@@ -51,6 +51,10 @@ Bis echte Bilder ergänzt werden, wird bewusst der neutrale Platzhalter
 `assets/photo-placeholder.svg` verwendet. Das Kalenderjahr ist ebenfalls in
 `src/content.js` konfigurierbar.
 
+Für die Entwicklung kann `previewDays` in `src/content.js` einzelne Türen
+vorzeitig öffnen. Aktuell ist dort Tag `1` eingetragen. Nach der Entwicklungsphase
+kann die Liste auf `[]` gesetzt werden, damit wieder alle Türen datumsgebunden sind.
+
 ## Tests
 
 ```sh

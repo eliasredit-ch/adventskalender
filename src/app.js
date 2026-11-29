@@ -15,6 +15,15 @@ const closeDialogButton = dialog.querySelector(".close-dialog");
 const openedDoors = new Set();
 const entryAssets = new Map();
 
+function isPreviewDay(day) {
+  return calendarSettings.previewDays.includes(day);
+}
+
+function isEntryUnlocked(entry, now = new Date()) {
+  return isPreviewDay(entry.day)
+    || isDoorUnlocked(now, calendarSettings.year, entry.day);
+}
+
 async function showMemory(entry) {
   const assets = entryAssets.get(entry.day) ?? await loadDayAsset(entry);
   document.querySelector("#memory-day").textContent =
@@ -50,7 +59,7 @@ function renderCalendar() {
     door.dataset.day = String(entry.day);
     number.textContent = String(entry.day);
     button.addEventListener("click", async () => {
-      if (isDoorUnlocked(new Date(), calendarSettings.year, entry.day)) {
+      if (isEntryUnlocked(entry)) {
         await showMemory(entry);
       }
     });
@@ -148,7 +157,7 @@ function updateCalendar() {
     const label = door.querySelector(".door-label");
     const countdownElement = door.querySelector(".countdown");
     const hint = door.querySelector(".door-hint");
-    const unlocked = isDoorUnlocked(now, calendarSettings.year, entry.day);
+    const unlocked = isEntryUnlocked(entry, now);
     const unlockAt = getUnlockDate(calendarSettings.year, entry.day);
     const wasOpened = openedDoors.has(entry.day);
 
@@ -161,7 +170,9 @@ function updateCalendar() {
       label.textContent = wasOpened ? "Wieder ansehen" : "Erinnerung freigeschaltet";
       countdownElement.textContent = wasOpened
         ? "Du hast dieses Türchen geöffnet"
-        : "Jetzt öffnen";
+        : isPreviewDay(entry.day)
+          ? "Vorschau jetzt öffnen"
+          : "Jetzt öffnen";
       hint.textContent = "Tippen oder Enter drücken";
       button.setAttribute(
         "aria-label",
