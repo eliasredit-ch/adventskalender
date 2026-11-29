@@ -19,7 +19,8 @@ async function showMemory(entry) {
   const assets = entryAssets.get(entry.day) ?? await loadDayAsset(entry);
   document.querySelector("#memory-day").textContent =
     `${entry.day}. Dezember ${calendarSettings.year}`;
-  document.querySelector("#memory-title").textContent = entry.title;
+  document.querySelector("#memory-title").textContent =
+    `Erinnerung zum ${entry.day}. Dezember`;
   const image = document.querySelector("#memory-image");
   const imageLink = document.querySelector("#memory-image-link");
   image.src = assets?.image ?? entry.image;
