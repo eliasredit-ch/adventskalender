@@ -1,7 +1,7 @@
 export const calendarSettings = {
   recipient: "Laura",
   year: 2026,
-  previewDays: [1],
+  previewDays: [],
 };
 
 const placeholderImage = "./assets/photo-placeholder.svg";

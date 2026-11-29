@@ -1,7 +1,7 @@
 import {
   calendarEntries,
   calendarSettings,
-} from "./content.js?v=20261129-1715";
+} from "./content.js?v=20261129-1720";
 import {
   formatCountdown,
   formatUnlockDate,
@@ -9,7 +9,7 @@ import {
   getDayFilePaths,
   getUnlockDate,
   isDoorUnlocked,
-} from "./calendar.js?v=20261129-1715";
+} from "./calendar.js?v=20261129-1720";
 
 const calendar = document.querySelector("#calendar");
 const template = document.querySelector("#door-template");
@@ -187,7 +187,7 @@ function updateCalendar() {
     const hint = door.querySelector(".door-hint");
     const unlocked = isEntryUnlocked(entry, now);
     const unlockAt = getUnlockDate(calendarSettings.year, entry.day);
-    const wasOpened = openedDoors.has(entry.day);
+    const wasOpened = unlocked && openedDoors.has(entry.day);
 
     door.classList.toggle("is-unlocked", unlocked);
     door.classList.toggle("is-opened", wasOpened);
